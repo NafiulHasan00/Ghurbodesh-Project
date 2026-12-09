@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>GhurboDesh — Payment & Receipt</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+    body { margin: 0; background: #e9cbb5; color: #1b3a30; }
+    header { background: #f5ece4; padding: 16px 40px; display: flex; justify-content: space-between; align-items: center; }
+    .brand { font-size: 26px; font-weight: 700; color: #1b3a30; }
+    nav span { background: #e9cbb5; padding: 8px 18px; border-radius: 20px; margin-left: 10px; font-size: 14px; }
+    .container { max-width: 960px; margin: 36px auto; padding: 0 20px; }
+    .breadcrumb { margin-bottom: 18px; font-size: 16px; color: #222; }
+    .grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 36px; }
+    .card { background: #f5f1ee; padding: 28px; border-radius: 4px; }
+    h2 { margin-top: 0; font-family: Georgia, serif; }
+    .tabs { display: flex; gap: 10px; margin-bottom: 20px; }
+    .tab { flex: 1; padding: 10px; border: 0; background: #d6d6d6; font-weight: 700; cursor: pointer; }
+    .tab.active { background: #1b3a30; color: #fff; }
+    label { display: block; font-size: 13px; margin: 12px 0 4px; color: #222; }
+    input, select { width: 100%; padding: 10px; border: 0; background: #d6d6d6; font-size: 14px; }
+    .row { display: flex; gap: 14px; }
+    .row > div { flex: 1; }
+    .btn-primary { width: 100%; margin-top: 22px; padding: 14px; background: #1b3a30; color: #fff; border: 0; font-family: Georgia, serif; font-size: 17px; font-weight: 700; cursor: pointer; }
+    .btn-pill { padding: 10px 20px; background: #1b3a30; color: #fff; border: 0; border-radius: 20px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-block; }
+    .btn-secondary { padding: 10px 20px; background: #d6d6d6; color: #111; border: 0; cursor: pointer; }
+    .summary-line { display: flex; justify-content: space-between; margin: 12px 0; color: #111; }
+    hr { border: 0; border-top: 1px solid #444; margin: 16px 0; }
+    .total-row { display: flex; justify-content: space-between; font-size: 20px; font-weight: 700; }
+    .center-card { max-width: 480px; margin: 40px auto; background: #f5f1ee; padding: 36px; text-align: center; }
+    .banner-green { background: #1b3a30; color: #fff; padding: 12px 24px; font-family: Georgia, serif; font-size: 20px; font-weight: 700; margin-bottom: 16px; }
+    .banner-red { background: #d12323; color: #fff; padding: 12px 24px; font-family: Georgia, serif; font-size: 20px; font-weight: 700; margin-bottom: 16px; }
+    .alert-circle { width: 56px; height: 56px; border-radius: 50%; background: #b80c0c; color: #fff; font-size: 32px; font-weight: 700; line-height: 56px; margin: 0 auto 16px; }
+    .hidden { display: none; }
+    table { width: 100%; border-collapse: collapse; margin: 16px 0; background: #d6d6d6; font-size: 13px; text-align: left; }
+    th, td { padding: 8px; border-bottom: 1px solid #999; }
+    .paid-badge { background: #1b3a30; color: #fff; padding: 3px 12px; border-radius: 12px; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">GhurboDesh</div>
+    <nav>
+      <span>Explore</span><span>Bookings</span><span>Wishlist</span><span>EN | BNG</span>
+    </nav>
+  </header>
+
+  <div class="container">
+    <div class="breadcrumb">Booking &gt; Payment &gt; <strong>Receipt</strong></div>
+
+    <!-- SCREEN 1-3: PAYMENT CHECKOUT FORM -->
+    <div id="checkout-view" class="grid">
+      <div class="card">
+        <h2>Payment Details</h2>
+        <div class="tabs">
+          <button class="tab active" onclick="switchMethod('card', this)">Cards</button>
+          <button class="tab" onclick="switchMethod('mfs', this)">MFS</button>
+          <button class="tab" onclick="switchMethod('bank', this)">Other</button>
+        </div>
+
+        <div id="fields-card">
+          <label>Cardholder Name</label>
+          <input id="cardholder_name" value="Rahim Uddin" />
+          <label>Card Number (ending 0002 declines)</label>
+          <input id="card_number" value="4242 4242 4242 4242" />
+          <div class="row">
+            <div><label>Expiry</label><input id="expiry" value="12/30" /></div>
+            <div><label>CVV</label><input id="cvv" value="123" /></div>
+          </div>
+        </div>
+
+        <div id="fields-mfs" class="hidden">
+          <label>Select MFS Operator</label>
+          <select id="operator">
+            <option value="bKash">bKash</option>
+            <option value="Nagad">Nagad</option>
+            <option value="Rocket">Rocket</option>
+            <option value="Upay">Upay</option>
+          </select>
+          <label>Number</label>
+          <input id="mfs_number" value="01712345678" />
+          <label>OTP (123456 approves)</label>
+          <input id="otp" value="123456" style="width: 50%;" />
+        </div>
+
+        <div id="fields-bank" class="hidden">
+          <label>Bank Name</label>
+          <input id="bank_name" value="BRAC Bank" />
+          <label>Account Number</label>
+          <input id="account_number" value="1234567890" />
+          <label>Branch</label>
+          <input id="branch" value="Gulshan" style="width: 50%;" />
+        </div>
+
+        <button id="pay-btn" class="btn-primary" onclick="submitPayment()">Pay BDT ...</button>
+        <p id="form-error" style="color:#b80c0c; font-size:13px;"></p>
+      </div>
+
+      <div class="card">
+        <h2>Summary</h2>
+        <div id="summary-meta" style="font-size:13px; color:#333;">Loading booking...</div>
+        <hr />
+        <div id="summary-items"></div>
+        <hr />
+        <div class="total-row"><span>Total</span><span id="summary-total">BDT 0</span></div>
+      </div>
+    </div>
+
+    <!-- SCREEN 4: PAYMENT PROCESSING -->
+    <div id="processing-view" class="center-card hidden">
+      <div class="banner-green">Payment Processing</div>
+      <p>Please wait<br/>Establishing connection with gateway</p>
+      <div style="height:8px; background:#d6d6d6; border-radius:4px; margin-top:24px;"></div>
+    </div>
+
+    <!-- SCREEN 5: PAYMENT DECLINED -->
+    <div id="declined-view" class="center-card hidden">
+      <div class="alert-circle">!</div>
+      <div class="banner-red">Payment Declined</div>
+      <p><strong>Booking Not Confirmed</strong><br/><span id="decline-reason">Your payment was not completed</span></p>
+      <div style="margin-top:24px; display:flex; justify-content:center; gap:16px;">
+        <button class="btn-primary" style="width:auto; margin:0; padding:10px 24px;" onclick="resetToCheckout()">Try Again</button>
+        <button class="btn-secondary" onclick="resetToCheckout()">Change Method</button>
+      </div>
+    </div>
+
+    <!-- SCREEN 6: PAYMENT SUCCESSFUL & INVOICE -->
+    <div id="success-view" class="hidden">
+      <div class="center-card" style="max-width:520px; text-align:left;">
+        <div class="banner-green" style="text-align:center;">Payment Successful</div>
+        <p style="text-align:center; font-size:13px;">Your booking is confirmed and a receipt was sent to your email</p>
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-top:16px;">
+          <div><strong>GhurboDesh</strong><br/><small>National Tourism, Bangladesh</small></div>
+          <div style="text-align:right;"><strong style="font-family:Georgia,serif;">INVOICE</strong><br/><small id="inv-meta"></small></div>
+        </div>
+        <table>
+          <thead><tr><th>Description</th><th>Qty</th><th>Rate</th><th>Amount</th></tr></thead>
+          <tbody id="inv-rows"></tbody>
+        </table>
+        <div style="font-size:13px;">
+          <div>Transaction ID: <span id="inv-txn"></span></div>
+          <div>Method: <span id="inv-method"></span></div>
+        </div>
+        <div style="text-align:right; font-size:18px; font-weight:700; margin:16px 0;">
+          Total <span class="paid-badge">PAID</span> <span id="inv-total"></span>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:12px;">
+          <span>Enjoy the travel</span>
+          <span>Confirmation CODE: <strong id="inv-code"></strong></span>
+        </div>
+      </div>
+      <div style="text-align:center; margin-top:16px;">
+        <a id="print-link" class="btn-pill" target="_blank">Print Invoice / Download PDF</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const bookingId = {{ booking_id }};
+    const userId = {{ user_id }};
+    let currentMethod = 'card';
+
+    function switchMethod(method, btn) {
+      currentMethod = method;
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+      ['card', 'mfs', 'bank'].forEach(m => {
+        document.getElementById('fields-' + m).classList.toggle('hidden', m !== method);
+      });
+    }
+
+    async function loadSummary() {
+      const res = await fetch(`/api/payment/summary/${bookingId}`, { headers: { 'X-User-Id': userId } });
+      const data = await res.json();
+      if (!data.success) {
+        document.getElementById('summary-meta').textContent = data.error;
+        return;
+      }
+      document.getElementById('summary-meta').textContent = `${data.room_category} | ${data.check_in} to ${data.check_out} | ${data.nights} nights`;
+      document.getElementById('summary-items').innerHTML = data.items.map(i =>
+        `<div class="summary-line"><span>${i.description}</span><span>${i.amount.toLocaleString()}</span></div>`
+      ).join('');
+      document.getElementById('summary-total').textContent = `BDT ${data.total.toLocaleString()}`;
+      document.getElementById('pay-btn').textContent = `Pay BDT ${data.total.toLocaleString()}`;
+    }
+
+    function showOnly(id) {
+      ['checkout-view', 'processing-view', 'declined-view', 'success-view'].forEach(v => {
+        document.getElementById(v).classList.toggle('hidden', v !== id);
+      });
+    }
+
+    function resetToCheckout() { showOnly('checkout-view'); }
+
+    async function submitPayment() {
+      document.getElementById('form-error').textContent = '';
+      const payload = { booking_id: bookingId, method: currentMethod };
+      if (currentMethod === 'card') {
+        payload.cardholder_name = document.getElementById('cardholder_name').value;
+        payload.card_number = document.getElementById('card_number').value;
+        payload.expiry = document.getElementById('expiry').value;
+        payload.cvv = document.getElementById('cvv').value;
+      } else if (currentMethod === 'mfs') {
+        payload.operator = document.getElementById('operator').value;
+        payload.number = document.getElementById('mfs_number').value;
+        payload.otp = document.getElementById('otp').value;
+      } else {
+        payload.bank_name = document.getElementById('bank_name').value;
+        payload.account_number = document.getElementById('account_number').value;
+        payload.branch = document.getElementById('branch').value;
+      }
+
+      showOnly('processing-view');
+      const res = await fetch('/api/payment/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-User-Id': userId },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+
+      if (res.status === 400 || res.status === 409) {
+        showOnly('checkout-view');
+        document.getElementById('form-error').textContent = data.error;
+        return;
+      }
+      if (!data.success) {
+        document.getElementById('decline-reason').textContent = data.reason || data.message;
+        showOnly('declined-view');
+        return;
+      }
+
+      const r = data.receipt;
+      document.getElementById('inv-meta').innerHTML = `No: ${r.invoice_no}<br/>Date: ${r.date}`;
+      document.getElementById('inv-rows').innerHTML = r.items.map(i =>
+        `<tr><td>${i.description}</td><td>${i.qty}</td><td>${i.rate.toLocaleString()}</td><td>${i.amount.toLocaleString()}</td></tr>`
+      ).join('');
+      document.getElementById('inv-txn').textContent = r.transaction_id;
+      document.getElementById('inv-method').textContent = `${r.method.toUpperCase()} (${r.payment_reference})`;
+      document.getElementById('inv-total').textContent = `BDT ${r.total.toLocaleString()}`;
+      document.getElementById('inv-code').textContent = r.confirmation_code;
+      document.getElementById('print-link').href = `/api/payment/invoice/${r.transaction_id}?user_id=${userId}`;
+      showOnly('success-view');
+    }
+
+    loadSummary();
+  </script>
+</body>
+</html>

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>GhurboDesh — Verified Guest Reviews</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+    body { margin: 0; background: #e9cbb5; color: #1b3a30; }
+    header { background: #f5ece4; padding: 16px 40px; display: flex; justify-content: space-between; align-items: center; }
+    .brand { font-size: 26px; font-weight: 700; color: #1b3a30; }
+    nav span { background: #e9cbb5; padding: 8px 18px; border-radius: 20px; margin-left: 10px; font-size: 14px; }
+    .container { max-width: 980px; margin: 36px auto; padding: 0 20px; }
+    .grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 36px; align-items: start; }
+    .card { background: #f5f1ee; padding: 28px; border-radius: 4px; }
+    .review-card { background: #f5f1ee; padding: 20px 24px; border-radius: 18px; margin-bottom: 16px; }
+    .bar-row { display: flex; align-items: center; gap: 10px; margin: 10px 0; font-size: 13px; color: #111; }
+    .bar-bg { flex: 1; height: 8px; background: #d6d6d6; border-radius: 4px; overflow: hidden; }
+    .bar-fill { height: 100%; background: #1b3a30; }
+    .btn-primary { width: 100%; margin-top: 20px; padding: 14px; background: #1b3a30; color: #fff; border: 0; font-family: Georgia, serif; font-size: 17px; font-weight: 700; cursor: pointer; }
+    .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+    .star-btn { font-size: 26px; cursor: pointer; background: none; border: 0; color: #d6b69c; padding: 0 2px; }
+    .star-btn.active { color: #111; }
+    textarea { width: 100%; height: 120px; background: #d6d6d6; border: 0; padding: 12px; font-size: 14px; }
+    .hidden { display: none; }
+    .page-btn { padding: 8px 14px; border: 0; background: #d6d6d6; margin: 0 3px; cursor: pointer; }
+    .page-btn.active { background: #1b3a30; color: #fff; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">GhurboDesh</div>
+    <nav><span>Explore</span><span>Bookings</span><span>Wishlist</span><span>EN | BNG</span></nav>
+  </header>
+
+  <div class="container">
+    <div style="margin-bottom:6px; font-size:16px; color:#222;">Explore &gt; Destination &gt; <span id="hotel-title">Hotel</span> &gt; <strong>Review</strong></div>
+    <div style="font-size:13px; color:#222; margin-bottom:18px;">Verified Guest reviews</div>
+
+    <!-- SCREEN 7: REVIEWS LIST & RATING SUMMARY -->
+    <div id="list-view" class="grid">
+      <div class="card" style="text-align:center;">
+        <div id="avg-score" style="font-size:48px; font-weight:700; font-family:Georgia,serif;">0.0</div>
+        <div id="total-count" style="font-size:12px; color:#333; margin-bottom:20px;">Total 0 reviews</div>
+        <div id="bars"></div>
+        <button id="write-btn" class="btn-primary" onclick="openWriteForm()">Write a review</button>
+        <p id="eligibility-note" style="font-size:12px; color:#222; margin-top:12px;">Only guests with a completed stay can review</p>
+      </div>
+
+      <div>
+        <h2 style="margin-top:0; font-family:Georgia,serif;">All reviews</h2>
+        <div id="reviews-list"></div>
+        <div id="pagination" style="margin-top:16px;"></div>
+      </div>
+    </div>
+
+    <!-- SCREEN 8: WRITE A REVIEW -->
+    <div id="write-view" class="card hidden" style="max-width:480px; margin:0 auto;">
+      <h2 style="font-family:Georgia,serif;">Write a review</h2>
+      <div style="background:#d6d6d6; padding:14px; display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <div><strong id="stay-hotel">Hotel</strong><br/><small id="stay-dates"></small></div>
+        <small style="text-align:right;">Checked out<br/>Review pending</small>
+      </div>
+      <label style="font-size:13px; color:#111;">Your rating</label>
+      <div id="star-picker" style="margin:6px 0 14px;">
+        <button class="star-btn active" onclick="setRating(1)">★</button>
+        <button class="star-btn active" onclick="setRating(2)">★</button>
+        <button class="star-btn active" onclick="setRating(3)">★</button>
+        <button class="star-btn active" onclick="setRating(4)">★</button>
+        <button class="star-btn" onclick="setRating(5)">★</button>
+      </div>
+      <label style="font-size:13px; color:#111;">Your Review</label>
+      <textarea id="review-comment" placeholder="Share your experience..."></textarea>
+      <p id="review-error" style="color:#b80c0c; font-size:13px;"></p>
+      <div style="display:flex; justify-content:flex-end; gap:12px; margin-top:16px;">
+        <button style="padding:10px 22px; background:#d6d6d6; border:0; cursor:pointer;" onclick="showView('list-view')">Cancel</button>
+        <button style="padding:10px 22px; background:#1b3a30; color:#fff; border:0; font-family:Georgia,serif; font-weight:700; cursor:pointer;" onclick="submitReview()">Submit review</button>
+      </div>
+    </div>
+
+    <!-- SCREEN 9: THANK YOU FOR YOUR REVIEW -->
+    <div id="thanks-view" class="card hidden" style="max-width:460px; margin:40px auto; text-align:center; border-radius:24px; padding:48px 28px;">
+      <div style="background:#1b3a30; color:#fff; padding:14px 24px; font-family:Georgia,serif; font-size:20px; font-weight:700;">
+        Thank You For Your Review
+      </div>
+      <p style="margin-top:24px;"><a href="#" onclick="reloadAll(); return false;" style="color:#111; font-size:13px;">See reviews</a></p>
+    </div>
+  </div>
+
+  <script>
+    const hotelId = {{ hotel_id }};
+    const bookingId = {{ booking_id }};
+    const userId = {{ user_id }};
+    let selectedRating = 4;
+    let currentPage = 1;
+
+    function showView(id) {
+      ['list-view', 'write-view', 'thanks-view'].forEach(v => {
+        document.getElementById(v).classList.toggle('hidden', v !== id);
+      });
+    }
+
+    function setRating(n) {
+      selectedRating = n;
+      document.querySelectorAll('.star-btn').forEach((b, idx) => b.classList.toggle('active', idx < n));
+    }
+
+    async function loadSummary() {
+      const res = await fetch(`/api/hotels/${hotelId}/rating-summary`);
+      const d = await res.json();
+      document.getElementById('hotel-title').textContent = d.hotel_name;
+      document.getElementById('avg-score').textContent = Number(d.average_rating).toFixed(1);
+      document.getElementById('total-count').textContent = `Total ${d.total_reviews} reviews`;
+      const total = Math.max(1, d.total_reviews);
+      document.getElementById('bars').innerHTML = [1, 2, 3, 4, 5].map(s => {
+        const pct = Math.round(((d.distribution[s] || 0) / total) * 100);
+        return `<div class="bar-row"><span>${s}*</span><div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div></div>`;
+      }).join('');
+    }
+
+    async function loadReviews(page = 1) {
+      currentPage = page;
+      const res = await fetch(`/api/hotels/${hotelId}/reviews?page=${page}&per_page=3`);
+      const d = await res.json();
+      document.getElementById('reviews-list').innerHTML = d.reviews.map(r => `
+        <div class="review-card">
+          <div style="display:flex; justify-content:space-between;">
+            <strong style="font-family:Georgia,serif;">${r.guest_name}</strong>
+            <small style="color:#333;">${r.created_at.slice(0, 10)}</small>
+          </div>
+          <div style="margin:6px 0; color:#111;">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</div>
+          <div style="font-size:14px; color:#111;">${r.comment}</div>
+        </div>
+      `).join('');
+
+      let btns = '';
+      for (let p = 1; p <= d.pagination.total_pages; p++) {
+        btns += `<button class="page-btn ${p === page ? 'active' : ''}" onclick="loadReviews(${p})">${p}</button>`;
+      }
+      document.getElementById('pagination').innerHTML = btns;
+    }
+
+    async function checkEligibility() {
+      const res = await fetch(`/api/bookings/${bookingId}/review-eligibility`, { headers: { 'X-User-Id': userId } });
+      const d = await res.json();
+      const btn = document.getElementById('write-btn');
+      btn.disabled = !d.eligible;
+      document.getElementById('eligibility-note').textContent = d.reason;
+      if (d.booking) {
+        document.getElementById('stay-hotel').textContent = d.booking.hotel;
+        document.getElementById('stay-dates').textContent = `${d.booking.room_category} (${d.booking.check_in} to ${d.booking.check_out})`;
+      }
+    }
+
+    function openWriteForm() { showView('write-view'); }
+
+    async function submitReview() {
+      document.getElementById('review-error').textContent = '';
+      const comment = document.getElementById('review-comment').value;
+      const res = await fetch('/api/reviews', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-User-Id': userId },
+        body: JSON.stringify({ booking_id: bookingId, rating: selectedRating, comment })
+      });
+      const d = await res.json();
+      if (!d.success) {
+        document.getElementById('review-error').textContent = d.error;
+        return;
+      }
+      showView('thanks-view');
+    }
+
+    function reloadAll() {
+      showView('list-view');
+      loadSummary();
+      loadReviews(1);
+      checkEligibility();
+    }
+
+    reloadAll();
+  </script>
+</body>
+</html>
